@@ -8,10 +8,11 @@ Move the Firefox window from the sidebar and unload tabs without closing them. V
 
 | Tab | Hover button | Middle-click |
 | --- | --- | --- |
+| Pinned web tab, even while loading | — | Unload and keep pinned |
 | Unpinned web tab, even while loading | Click **−** to unload | Unload |
-| Empty **New Tab** or an unloaded tab | Click **×** to close | Close |
+| Empty or unloaded unpinned tab | Click **×** to close | Close |
 
-Unloading keeps the tab in your sidebar. Its title dims and its icon turns gray until you select it again. Use middle-click to unload a pinned web tab.
+Unloading keeps the tab in your sidebar. Its title dims and its icon turns gray until you select it again. Middle-clicking an empty or already unloaded pinned tab leaves it pinned.
 
 ## Set up on Windows
 

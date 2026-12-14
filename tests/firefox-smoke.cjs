@@ -223,7 +223,7 @@ async function main() {
     await new Promise(resolve => loadServer.listen(0, '127.0.0.1', resolve));
     const slowPage = 'http://127.0.0.1:' + loadServer.address().port + '/slow';
     const openSlowTab = name => execute(`
-      const tab = gBrowser.addTrustedTab(arguments[0], { inBackground: true });
+      const tab = gBrowser.addTrustedTab(arguments[0], { inBackground: true, skipAnimation: true });
       tab.setAttribute('data-test-tab', arguments[1]);
     `, [slowPage, name]);
     const waitForPending = name =>
@@ -241,13 +241,28 @@ async function main() {
     await waitForPending('middle-loading');
     await clickAt(await center(tabSelector('restored')), 1);
     await waitForPending('restored');
-    await clickAt(await center(tabSelector('pinned')), 1);
-    await waitForPending('pinned');
     await clickAt(await center(tabSelector('internal')), 1);
     assert.equal(await execute('return !document.querySelector(arguments[0])?.closing;', [tabSelector('internal')]), true);
     await clickAt(await center(tabSelector('restored')), 1);
     await until('return !document.querySelector(arguments[0]);', [tabSelector('restored')]);
-    console.log('PASS: middle-click unloads loading, loaded, and pinned tabs, then closes an unloaded tab.');
+    console.log('PASS: middle-click unloads loading and loaded tabs, then closes an unloaded tab.');
+
+    const pinned = tabSelector('pinned');
+    await hover('pinned');
+    await clickAt(await center(pinned), 1);
+    await waitForPending('pinned');
+    assert.equal(await execute('return document.querySelector(arguments[0]).pinned;', [pinned]), true);
+    await clickAt(await center(pinned), 1);
+    assert.equal(await execute(`
+      const tab = document.querySelector(arguments[0]);
+      return tab?.pinned && !tab.closing && tab.hasAttribute('pending');
+    `, [pinned]), true);
+    await clickAt(await center(pinned));
+    await until(`
+      const tab = document.querySelector(arguments[0]);
+      return tab === gBrowser.selectedTab && tab.pinned && !tab.hasAttribute('pending');
+    `, [pinned]);
+    console.log('PASS: a pinned tab stays pinned through unload, a second middle-click, and reload.');
 
     const toolRules = await until(`
       const root = document.querySelector('sidebar-main')?.shadowRoot;
